@@ -7,7 +7,7 @@ import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
 import { useSettings } from '@/stores/settings';
 import { promotionStart } from './boardFx';
-import { allSquares, type BoardMarks, boxEdges, squareXY } from './boardMarks';
+import { allSquares, type BoardMarks, boxEdges, ringColor, squareXY, toggleRing } from './boardMarks';
 import { type PlayedMove, playedBetween } from './moveSound';
 import { PromotionDialog, type PromotionPiece } from './PromotionDialog';
 import { ARRIVAL_MS, type PieceFlight, useFlights, usePieceMotion } from './pieceFlight';
@@ -100,7 +100,9 @@ interface PendingPromotion {
 
 /**
  * The standard 8x8 board: drag or tap to move, legal-move dots, last-move and check highlights,
- * arrows, a promotion picker and themed squares. Rules come from chess.js.
+ * arrows, a promotion picker and themed squares. Rules come from chess.js. Players can right-drag to draw
+ * arrows and right-click to ring squares (hold Shift, Ctrl or Alt for other colors); a left click or a new
+ * position clears both.
  */
 export function Board8({
   fen,
@@ -133,6 +135,10 @@ export function Board8({
   const chess = useMemo(() => new Chess(fen, { skipValidation: true }), [fen]);
   const [selected, setSelected] = useState<Square | null>(null);
   const [promotion, setPromotion] = useState<PendingPromotion | null>(null);
+  const [rings, setRings] = useState<Record<string, string>>({});
+  // Where a right button went down, and whether a premove was waiting then: a right click that cancels a
+  // premove shouldn't also ring the square. Read on mousedown because macOS fires contextmenu before mouseup.
+  const rightDown = useRef<{ square: string; cancelsPremove: boolean } | null>(null);
 
   // A new position (opponent moved, or ours was accepted) clears any half-made move. When it is exactly
   // `lastMove` played (live, or one step forward in a replay), that move gets its sound and effects.
@@ -141,6 +147,7 @@ export function Board8({
     setShown({ fen, played: lastMove ? playedBetween(shown.fen, fen, lastMove) : null, nonce: shown.nonce + 1 });
     setSelected(null);
     setPromotion(null);
+    setRings({});
   }
   const squareEl = (square: string) => document.getElementById(`${id}-square-${square}`);
 
@@ -333,6 +340,19 @@ export function Board8({
               onPieceDrop,
               onSquareClick,
               onSquareRightClick: () => premove?.set(null),
+              // Rings are tracked from mousedown to mouseup on one square rather than in onSquareRightClick, which
+              // also fires on macOS when a right-drag starts an arrow.
+              onSquareMouseDown: ({ square }, e) => {
+                if (e.button === 0) setRings({});
+                if (e.button === 2) rightDown.current = { square, cancelsPremove: !!premove?.current };
+              },
+              onSquareMouseUp: ({ square }, e) => {
+                if (e.button !== 2) return;
+                const down = rightDown.current;
+                rightDown.current = null;
+                if (down?.square !== square || down.cancelsPremove) return;
+                setRings((r) => toggleRing(r, square, ringColor(e)));
+              },
               squareStyles: styles,
               arrows: shownArrows,
               darkSquareStyle: { ...squareLook(theme, true), boxShadow: `inset 0 -3px 0 ${theme.darkShade}` },
@@ -345,6 +365,7 @@ export function Board8({
           />
           {overlay}
           {(marks || coordinatesOnSquares) && <MarksLayer marks={marks} orientation={orientation} coordinates={!!coordinatesOnSquares} />}
+          <RingsLayer rings={rings} orientation={orientation} />
           {flying.layer}
         </div>
       </div>
@@ -502,6 +523,22 @@ function MarksLayer({ marks, orientation, coordinates }: { marks?: BoardMarks; o
             {square}
           </text>
         ))}
+    </svg>
+  );
+}
+
+/** Squares the player ringed with a right click, drawn over the pieces like arrows; it never takes pointer events. */
+function RingsLayer({ rings, orientation }: { rings: Readonly<Record<string, string>>; orientation: Side }) {
+  const entries = Object.entries(rings);
+  if (entries.length === 0) return null;
+  return (
+    <svg aria-hidden viewBox="0 0 8 8" className="pointer-events-none absolute inset-0 size-full">
+      {entries.map(([square, color]) => {
+        const p = squareXY(square, orientation);
+        return (
+          p && <circle key={square} cx={p.x + 0.5} cy={p.y + 0.5} r={0.44} fill="none" stroke={color} strokeWidth={0.08} opacity={0.85} />
+        );
+      })}
     </svg>
   );
 }

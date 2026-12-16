@@ -51,3 +51,39 @@ export function allSquares(orientation: Side): { square: string; x: number; y: n
     }
   return out;
 }
+
+/**
+ * Ring colors for squares a player marks with a right click. They follow the board's arrow colors
+ * (react-chessboard's defaults), so holding the same key gives a ring and an arrow of one color.
+ */
+export const RING_COLORS = {
+  default: '#ffaa00',
+  shift: '#4caf50',
+  ctrl: '#f44336',
+  alt: '#9c27b0',
+  meta: '#fbbf24',
+} as const;
+
+export interface Modifiers {
+  shiftKey: boolean;
+  ctrlKey: boolean;
+  altKey: boolean;
+  metaKey: boolean;
+}
+
+/** The ring color for the keys held, checked in the same order react-chessboard picks an arrow color. */
+export function ringColor(keys: Modifiers): string {
+  if (keys.altKey) return RING_COLORS.alt;
+  if (keys.shiftKey) return RING_COLORS.shift;
+  if (keys.ctrlKey) return RING_COLORS.ctrl;
+  if (keys.metaKey) return RING_COLORS.meta;
+  return RING_COLORS.default;
+}
+
+/** Right-clicking a ringed square in the same color clears it; another color recolors it. */
+export function toggleRing(rings: Readonly<Record<string, string>>, square: string, color: string): Record<string, string> {
+  const next = { ...rings };
+  if (next[square] === color) delete next[square];
+  else next[square] = color;
+  return next;
+}
