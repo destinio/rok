@@ -7,7 +7,16 @@ import { useElementSize } from '@/lib/useElementSize';
 import { cn } from '@/lib/utils';
 import { useSettings } from '@/stores/settings';
 import { promotionStart } from './boardFx';
-import { allSquares, type BoardMarks, boxEdges, squareXY } from './boardMarks';
+import {
+  allSquares,
+  type BoardMarks,
+  boxEdges,
+  type HighlightStyle,
+  highlightColor,
+  highlightShadow,
+  squareXY,
+  toggleHighlight,
+} from './boardMarks';
 import { type PlayedMove, playedBetween } from './moveSound';
 import { PromotionDialog, type PromotionPiece } from './PromotionDialog';
 import { ARRIVAL_MS, type PieceFlight, useFlights, usePieceMotion } from './pieceFlight';
@@ -100,7 +109,9 @@ interface PendingPromotion {
 
 /**
  * The standard 8x8 board: drag or tap to move, legal-move dots, last-move and check highlights,
- * arrows, a promotion picker and themed squares. Rules come from chess.js.
+ * arrows, a promotion picker and themed squares. Rules come from chess.js. Players can right-drag to draw
+ * arrows and right-click to highlight squares (hold Shift, Ctrl or Alt for other colors); a left click or a new
+ * position clears both.
  */
 export function Board8({
   fen,
@@ -125,6 +136,7 @@ export function Board8({
   const id = useId();
   const theme = BOARD_THEMES[useSettings((s) => s.boardTheme)];
   const animate = useSettings((s) => s.pieceAnimation);
+  const highlightStyle = useSettings((s) => s.highlightStyle);
   const fx = useBoardFx();
   const motion = usePieceMotion();
   const bezelRef = useRef<HTMLDivElement>(null);
@@ -133,6 +145,10 @@ export function Board8({
   const chess = useMemo(() => new Chess(fen, { skipValidation: true }), [fen]);
   const [selected, setSelected] = useState<Square | null>(null);
   const [promotion, setPromotion] = useState<PendingPromotion | null>(null);
+  const [highlights, setHighlights] = useState<Record<string, string>>({});
+  // Where a right button went down, and whether a premove was waiting then: a right click that cancels a
+  // premove shouldn't also highlight the square. Read on mousedown because macOS fires contextmenu before mouseup.
+  const rightDown = useRef<{ square: string; cancelsPremove: boolean } | null>(null);
 
   // A new position (opponent moved, or ours was accepted) clears any half-made move. When it is exactly
   // `lastMove` played (live, or one step forward in a replay), that move gets its sound and effects.
@@ -141,6 +157,7 @@ export function Board8({
     setShown({ fen, played: lastMove ? playedBetween(shown.fen, fen, lastMove) : null, nonce: shown.nonce + 1 });
     setSelected(null);
     setPromotion(null);
+    setHighlights({});
   }
   const squareEl = (square: string) => document.getElementById(`${id}-square-${square}`);
 
@@ -264,6 +281,8 @@ export function Board8({
     targets,
     premove: premove?.current ?? null,
     dropped: premove?.dropped ?? null,
+    highlights,
+    highlightStyle,
     extra: squareStyles,
   });
   const queued = premove?.current;
@@ -333,6 +352,19 @@ export function Board8({
               onPieceDrop,
               onSquareClick,
               onSquareRightClick: () => premove?.set(null),
+              // Highlights are tracked from mousedown to mouseup on one square rather than in onSquareRightClick, which
+              // also fires on macOS when a right-drag starts an arrow.
+              onSquareMouseDown: ({ square }, e) => {
+                if (e.button === 0) setHighlights((h) => (Object.keys(h).length ? {} : h));
+                if (e.button === 2) rightDown.current = { square, cancelsPremove: !!premove?.current };
+              },
+              onSquareMouseUp: ({ square }, e) => {
+                if (e.button !== 2) return;
+                const down = rightDown.current;
+                rightDown.current = null;
+                if (down?.square !== square || down.cancelsPremove) return;
+                setHighlights((h) => toggleHighlight(h, square, highlightColor(e)));
+              },
               squareStyles: styles,
               arrows: shownArrows,
               darkSquareStyle: { ...squareLook(theme, true), boxShadow: `inset 0 -3px 0 ${theme.darkShade}` },
@@ -386,11 +418,14 @@ interface SquareStyleInput {
   targets: Target[];
   premove: { from: string; to: string } | null;
   dropped: { from: string; to: string } | null;
+  /** Squares the player highlighted with a right click, by color. */
+  highlights: Readonly<Record<string, string>>;
+  highlightStyle: HighlightStyle;
   extra: Record<string, CSSProperties> | undefined;
 }
 
 function buildSquareStyles(input: SquareStyleInput): Record<string, CSSProperties> {
-  const { chess, theme, lastMove, selected, selectedTint, targets, premove, dropped, extra } = input;
+  const { chess, theme, lastMove, selected, selectedTint, targets, premove, dropped, highlights, highlightStyle, extra } = input;
   const styles: Record<string, CSSProperties> = {};
   const tint = (square: string, color: string) => {
     styles[square] = { ...styles[square], backgroundColor: color };
@@ -416,6 +451,15 @@ function buildSquareStyles(input: SquareStyleInput): Record<string, CSSPropertie
     for (const t of targets) styles[t.to] = { ...styles[t.to], ...(t.capture ? captureTarget(theme.moveDot) : target(theme.moveDot)) };
   }
   if (extra) for (const [sq, s] of Object.entries(extra)) styles[sq] = { ...styles[sq], ...s };
+  // Last, stacked under any shadow a mode already put on the square (Bughouse's promoted pieces, Hand and brain's
+  // called piece), so both show.
+  for (const [square, color] of Object.entries(highlights)) {
+    const own = styles[square]?.boxShadow;
+    styles[square] = {
+      ...styles[square],
+      boxShadow: own ? `${own}, ${highlightShadow(color, highlightStyle)}` : highlightShadow(color, highlightStyle),
+    };
+  }
   return styles;
 }
 

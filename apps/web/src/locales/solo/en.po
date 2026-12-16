@@ -1835,6 +1835,10 @@ msgstr "how fast it loads and responds, connection drops, and errors (the kind o
 msgid "How likely the bot is to win, by its own count. Good moves drain it. When it hits the bottom two turns in a row, the bot gives up."
 msgstr "How likely the bot is to win, by its own count. Good moves drain it. When it hits the bottom two turns in a row, the bot gives up."
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "How strongly a square glows when you right-click it. Hold Shift, Ctrl or Alt for other colors."
+msgstr "How strongly a square glows when you right-click it. Hold Shift, Ctrl or Alt for other colors."
+
 #: apps/web/src/features/computer/bot.ts
 msgid "I'll go first."
 msgstr "I'll go first."
@@ -2068,6 +2072,11 @@ msgstr "Make it yours"
 #: apps/web/src/features/review/explainText.ts
 msgid "material"
 msgstr "material"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "square highlight"
+msgid "Medium"
+msgstr "Medium"
 
 #: apps/web/src/features/review/ReportView.tsx
 msgctxt "game phase"
@@ -3025,6 +3034,11 @@ msgstr "Slim clocks right above and below the board, or big player cards beside 
 msgid "Small boards of the room's other games beside yours"
 msgstr "Small boards of the room's other games beside yours"
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "square highlight"
+msgid "Soft"
+msgstr "Soft"
+
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Some things are saved only on your device, in your browser's local storage:"
 msgstr "Some things are saved only on your device, in your browser's local storage:"
@@ -3060,6 +3074,10 @@ msgstr "Source code"
 #: apps/web/src/features/review/labels.tsx
 msgid "Spotted the punishment."
 msgstr "Spotted the punishment."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Square highlights"
+msgstr "Square highlights"
 
 #: apps/web/src/features/replay/replay.ts
 msgctxt "ended by"
@@ -3141,6 +3159,11 @@ msgstr "Straight from opening theory."
 #: apps/web/src/features/daily/QuestResult.tsx
 msgid "Streak {streakText}"
 msgstr "Streak {streakText}"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "square highlight"
+msgid "Strong"
+msgstr "Strong"
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Stuck? Tap Hint for an arrow."

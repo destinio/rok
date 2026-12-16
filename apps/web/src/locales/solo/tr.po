@@ -1841,6 +1841,10 @@ msgstr "ne kadar hızlı yüklendiği ve yanıt verdiği, bağlantı kopmaları 
 msgid "How likely the bot is to win, by its own count. Good moves drain it. When it hits the bottom two turns in a row, the bot gives up."
 msgstr "Botun kendi hesabına göre kazanma ihtimali. İyi hamleler onu eritir. Art arda iki tur dibe vurursa bot pes eder."
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "How strongly a square glows when you right-click it. Hold Shift, Ctrl or Alt for other colors."
+msgstr "Sağ tıkladığın kare ne kadar parlasın. Başka renkler için Shift, Ctrl veya Alt'a basılı tut."
+
 #: apps/web/src/features/computer/bot.ts
 msgid "I'll go first."
 msgstr "Önce ben oynarım."
@@ -2074,6 +2078,11 @@ msgstr "Kendine göre ayarla"
 #: apps/web/src/features/review/explainText.ts
 msgid "material"
 msgstr "malzeme"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "square highlight"
+msgid "Medium"
+msgstr "Orta"
 
 #: apps/web/src/features/review/ReportView.tsx
 msgctxt "game phase"
@@ -3031,6 +3040,11 @@ msgstr "Tahtanın hemen üstünde ve altında ince saatler, ya da geniş ekranla
 msgid "Small boards of the room's other games beside yours"
 msgstr "Odadaki diğer oyunlar, seninkinin yanında küçük tahtalarda"
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "square highlight"
+msgid "Soft"
+msgstr "Hafif"
+
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Some things are saved only on your device, in your browser's local storage:"
 msgstr "Bazı şeyler sadece cihazında, tarayıcının yerel depolamasında saklanır:"
@@ -3066,6 +3080,10 @@ msgstr "Kaynak kodu"
 #: apps/web/src/features/review/labels.tsx
 msgid "Spotted the punishment."
 msgstr "Cezayı gördün."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Square highlights"
+msgstr "Kare vurguları"
 
 #: apps/web/src/features/replay/replay.ts
 msgctxt "ended by"
@@ -3147,6 +3165,11 @@ msgstr "Doğrudan açılış teorisinden."
 #: apps/web/src/features/daily/QuestResult.tsx
 msgid "Streak {streakText}"
 msgstr "Seri {streakText}"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "square highlight"
+msgid "Strong"
+msgstr "Güçlü"
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Stuck? Tap Hint for an arrow."
