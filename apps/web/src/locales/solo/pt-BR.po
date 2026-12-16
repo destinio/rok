@@ -1835,6 +1835,10 @@ msgstr "a velocidade de carregamento e resposta, quedas de conexão e erros (o t
 msgid "How likely the bot is to win, by its own count. Good moves drain it. When it hits the bottom two turns in a row, the bot gives up."
 msgstr "A chance de o bot vencer, pelas contas dele. Bons lances a reduzem. Quando chega a zero duas vezes seguidas, o bot desiste."
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "How strongly a square glows when you right-click it. Hold Shift, Ctrl or Alt for other colors."
+msgstr "O quanto uma casa brilha quando você clica nela com o botão direito. Segure Shift, Ctrl ou Alt para outras cores."
+
 #: apps/web/src/features/computer/bot.ts
 msgid "I'll go first."
 msgstr "Eu começo."
@@ -2068,6 +2072,11 @@ msgstr "Deixe do seu jeito"
 #: apps/web/src/features/review/explainText.ts
 msgid "material"
 msgstr "material"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "square highlight"
+msgid "Medium"
+msgstr "Médio"
 
 #: apps/web/src/features/review/ReportView.tsx
 msgctxt "game phase"
@@ -3025,6 +3034,11 @@ msgstr "Relógios finos logo acima e abaixo do tabuleiro, ou cartões grandes do
 msgid "Small boards of the room's other games beside yours"
 msgstr "Tabuleiros pequenos das outras partidas da sala ao lado do seu"
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "square highlight"
+msgid "Soft"
+msgstr "Suave"
+
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Some things are saved only on your device, in your browser's local storage:"
 msgstr "Algumas coisas ficam salvas só no seu dispositivo, no armazenamento local do navegador:"
@@ -3060,6 +3074,10 @@ msgstr "Código-fonte"
 #: apps/web/src/features/review/labels.tsx
 msgid "Spotted the punishment."
 msgstr "Você viu a punição."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Square highlights"
+msgstr "Destaque de casas"
 
 #: apps/web/src/features/replay/replay.ts
 msgctxt "ended by"
@@ -3141,6 +3159,11 @@ msgstr "Direto da teoria de aberturas."
 #: apps/web/src/features/daily/QuestResult.tsx
 msgid "Streak {streakText}"
 msgstr "Sequência {streakText}"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "square highlight"
+msgid "Strong"
+msgstr "Forte"
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Stuck? Tap Hint for an arrow."

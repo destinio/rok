@@ -1,6 +1,7 @@
 import type { EffectsPackId } from '@rok/shared';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { DEFAULT_HIGHLIGHT_STYLE, HIGHLIGHT_STYLES, type HighlightStyle } from '../boards/boardMarks';
 import { BOARD_THEME_IDS, type BoardThemeId, DEFAULT_BOARD_THEME } from '../boards/themes';
 import { isLanguageSetting, type LanguageSetting } from '../lib/i18n/locale';
 
@@ -27,6 +28,8 @@ export interface Settings {
   pieceSet: PieceSet;
   /** Slide pieces between squares instead of jumping. */
   pieceAnimation: boolean;
+  /** How strongly a square glows when the player right-clicks it. */
+  highlightStyle: HighlightStyle;
   /** The capture effects pack this device shows; played only while the account owns it (`useBoardFx`). Null: plain captures. */
   effectsPack: EffectsPackId | null;
   /** Where the clocks go; null follows the default (`useDefaultClockPosition` in features/session/clockPosition). */
@@ -61,6 +64,7 @@ const DEFAULTS: Settings = {
   boardTheme: DEFAULT_BOARD_THEME,
   pieceSet: 'chessnut',
   pieceAnimation: true,
+  highlightStyle: DEFAULT_HIGHLIGHT_STYLE,
   effectsPack: null,
   clockPosition: null,
   premoves: true,
@@ -93,6 +97,7 @@ export const useSettings = create<SettingsStore>()(
         boardTheme,
         pieceSet,
         pieceAnimation,
+        highlightStyle,
         effectsPack,
         clockPosition,
         premoves,
@@ -108,6 +113,7 @@ export const useSettings = create<SettingsStore>()(
         boardTheme,
         pieceSet,
         pieceAnimation,
+        highlightStyle,
         effectsPack,
         clockPosition,
         premoves,
@@ -148,6 +154,8 @@ export function sanitizeSettings(value: unknown): Partial<Settings> {
   if (typeof v.volume === 'number' && Number.isFinite(v.volume)) out.volume = Math.round(Math.min(100, Math.max(0, v.volume)));
   if (Array.isArray(v.mutedSounds)) out.mutedSounds = SOUND_CATEGORIES.filter((c) => (v.mutedSounds as unknown[]).includes(c));
   if (typeof v.pieceAnimation === 'boolean') out.pieceAnimation = v.pieceAnimation;
+  if (typeof v.highlightStyle === 'string' && (HIGHLIGHT_STYLES as readonly string[]).includes(v.highlightStyle))
+    out.highlightStyle = v.highlightStyle as HighlightStyle;
   if (v.effectsPack === null || (typeof v.effectsPack === 'string' && (EFFECTS_PACKS as readonly string[]).includes(v.effectsPack)))
     out.effectsPack = v.effectsPack as EffectsPackId | null;
   if (v.clockPosition === null || (typeof v.clockPosition === 'string' && (CLOCK_POSITIONS as readonly string[]).includes(v.clockPosition)))

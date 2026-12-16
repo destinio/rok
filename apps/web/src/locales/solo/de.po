@@ -1835,6 +1835,10 @@ msgstr "wie schnell es lädt und reagiert, Verbindungsabbrüche und Fehler (die 
 msgid "How likely the bot is to win, by its own count. Good moves drain it. When it hits the bottom two turns in a row, the bot gives up."
 msgstr "Wie wahrscheinlich der Bot nach eigener Einschätzung gewinnt. Gute Züge lassen den Wert sinken. Erreicht er zwei Züge hintereinander den Tiefpunkt, gibt der Bot auf."
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "How strongly a square glows when you right-click it. Hold Shift, Ctrl or Alt for other colors."
+msgstr "Wie stark ein Feld leuchtet, wenn du es mit rechts anklickst. Halte Umschalt, Strg oder Alt für andere Farben."
+
 #: apps/web/src/features/computer/bot.ts
 msgid "I'll go first."
 msgstr "Ich fange an."
@@ -2068,6 +2072,11 @@ msgstr "Mach es zu deinem"
 #: apps/web/src/features/review/explainText.ts
 msgid "material"
 msgstr "Material"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "square highlight"
+msgid "Medium"
+msgstr "Mittel"
 
 #: apps/web/src/features/review/ReportView.tsx
 msgctxt "game phase"
@@ -3025,6 +3034,11 @@ msgstr "Schmale Uhren direkt über und unter dem Brett oder auf breiten Bildschi
 msgid "Small boards of the room's other games beside yours"
 msgstr "Kleine Bretter der anderen Partien im Raum neben deinem"
 
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "square highlight"
+msgid "Soft"
+msgstr "Sanft"
+
 #: apps/web/src/features/legal/PrivacyPage.tsx
 msgid "Some things are saved only on your device, in your browser's local storage:"
 msgstr "Manche Dinge werden nur auf deinem Gerät gespeichert, im lokalen Speicher deines Browsers:"
@@ -3060,6 +3074,10 @@ msgstr "Quellcode"
 #: apps/web/src/features/review/labels.tsx
 msgid "Spotted the punishment."
 msgstr "Die Strafe erkannt."
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgid "Square highlights"
+msgstr "Feldmarkierungen"
 
 #: apps/web/src/features/replay/replay.ts
 msgctxt "ended by"
@@ -3141,6 +3159,11 @@ msgstr "Direkt aus der Eröffnungstheorie."
 #: apps/web/src/features/daily/QuestResult.tsx
 msgid "Streak {streakText}"
 msgstr "Serie {streakText}"
+
+#: apps/web/src/features/settings/SettingsPage.tsx
+msgctxt "square highlight"
+msgid "Strong"
+msgstr "Stark"
 
 #: apps/web/src/features/computer/ComputerGame.tsx
 msgid "Stuck? Tap Hint for an arrow."
