@@ -3,10 +3,12 @@ import { type MoveInput, moveToUci } from '@rok/rules';
 import type { StandardView } from '@rok/shared';
 import { Chess } from 'chess.js';
 import { EqualIcon, FlagIcon, RadioIcon, XIcon } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Board8 } from '@/boards/Board8';
 import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
+import { useMoveKeys } from '@/boards/moveKeys';
+import { positionAt, useMoveViewer } from '@/boards/moveViewer';
 import { usePremove } from '@/boards/usePremove';
 import { Button } from '@/ui/button';
 import { ConfirmButton } from '@/ui/kit/ConfirmButton';
@@ -56,30 +58,26 @@ function useStandardPlay(session: GameViewProps<'standard'>['session'], game: St
   return { shown, onMove, playing, premove };
 }
 
-/** The position after ply `index` (-1 = the start), replayed from the game's UCI moves. */
-function positionAt(game: StandardView, index: number): { fen: string; lastMove: { from: string; to: string } | null } {
-  const chess = new Chess(game.initialFen);
-  for (const move of game.moves.slice(0, index + 1)) chess.move(move.uci);
-  const last = index >= 0 ? game.moves[index] : undefined;
-  return { fen: chess.fen(), lastMove: last ? { from: last.uci.slice(0, 2), to: last.uci.slice(2, 4) } : null };
-}
-
-/** Which earlier ply the viewer is looking at; null = the live position. Moving on never jumps them back. */
-function useMoveViewer(game: StandardView) {
-  const [picked, setPicked] = useState<number | null>(null);
-  const last = game.moves.length - 1;
-  const viewing = picked !== null && picked < last ? picked : null;
-  const position = useMemo(() => (viewing === null ? null : positionAt(game, viewing)), [game, viewing]);
+/**
+ * Which earlier ply the viewer is looking at (move list taps, arrow keys). Moving on never jumps them
+ * back: the Back to live button does.
+ */
+function useStandardViewer(game: StandardView) {
+  const ucis = useMemo(() => game.moves.map((m) => m.uci), [game.moves]);
+  const viewer = useMoveViewer(ucis.length);
+  const { viewing } = viewer;
+  const position = useMemo(() => (viewing === null ? null : positionAt(game.initialFen, ucis, viewing)), [game.initialFen, ucis, viewing]);
+  useMoveKeys(viewer.current, viewer.last, viewer.select);
   return {
     position,
     moves: {
       sans: game.moves.map((m) => m.san),
-      current: viewing ?? last,
-      onSelect: (index: number) => setPicked(index >= last ? null : index),
+      current: viewer.current,
+      onSelect: viewer.select,
       blackFirst: game.initialFen.split(' ')[1] === 'b',
       firstMoveNumber: Number(game.initialFen.split(' ')[5] ?? 1),
     },
-    backToLive: () => setPicked(null),
+    backToLive: viewer.backToLive,
   };
 }
 
@@ -87,7 +85,7 @@ function useMoveViewer(game: StandardView) {
 export function StandardGame({ session, game, send, frame }: GameViewProps<'standard'>) {
   const { t } = useLingui();
   const { shown, onMove, playing, premove } = useStandardPlay(session, game, send);
-  const viewer = useMoveViewer(game);
+  const viewer = useStandardViewer(game);
   // A clock ran out: nothing but the answer to it counts until the game goes on.
   const paused = session.flagPending !== null;
   const ucis = game.moves.map((m) => m.uci);

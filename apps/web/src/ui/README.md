@@ -115,6 +115,8 @@ Add more by dropping the 3D PNG into `src/assets/illustrations`, exporting it fr
   - `reserve`: pixels of everything else stacked above/below the board, for screens not using GameFrame. The board fills the remaining viewport height, never scrolls the page.
   - Theme and piece animation come from settings.
 - `<MoveList sans={sans} current={i} onSelect={setI} className="max-h-64" />` scrolls only itself (give it a bounded height).
+- Looking back in a live game: `const viewer = useMoveViewer(moveCount, { snapBack })` from `@/boards/moveViewer` tracks the shown move (`viewer.viewing`, null = live; `-1` = the start). Pass `current={viewer.current} onSelect={viewer.select}` to the move list, and while `viewing` isn't null show a view-only `<Board8 movable={null} …/>` at `positionAt(initialFen, ucis, viewing)`. `snapBack` returns to live on the next move, for screens without a Back to live button.
+- Arrow keys: `useMoveKeys(current, last, go)` from `@/boards/moveKeys` gives every board with a move history the same keys as replays: ← → step, ↑ or Home to the start, ↓ or End to the newest move. It leaves the key alone while typing, with Ctrl/Alt/Cmd held, inside a dialog, or when something already handled it (the promotion picker). Replays use `useReplayCursor`, which adds space, F and +/-.
 
 ## App hooks and libs
 

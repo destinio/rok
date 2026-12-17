@@ -40,6 +40,8 @@ import { type Arrow, Board8 } from '@/boards/Board8';
 import { railsFor, useCaptureTrays } from '@/boards/captureTrays';
 import { GameFrame } from '@/boards/GameFrame';
 import { MoveList } from '@/boards/MoveList';
+import { useMoveKeys } from '@/boards/moveKeys';
+import { useMoveViewer } from '@/boards/moveViewer';
 import { usePremove } from '@/boards/usePremove';
 import { isDiscord } from '@/lib/discord';
 import { EngineCredit } from '@/lib/engine/EngineCredit';
@@ -370,7 +372,11 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   const outcome = outcomeOf(game);
   const botColor = game.color === 'white' ? 'black' : 'white';
   const toMove = sideToMove(game.moves);
-  const captures = useCaptureTrays(START_FEN, game.moves);
+  // Arrow keys and move taps look back. Nothing on screen says so, so the next move (or a take back) returns to live.
+  const viewer = useMoveViewer(g.steps.length, { snapBack: true });
+  const { viewing } = viewer;
+  useMoveKeys(viewer.current, viewer.last, viewer.select);
+  const captures = useCaptureTrays(START_FEN, game.moves, { shownPly: viewing });
   const myTray = captures.trays[game.color];
   const botTray = captures.trays[botColor];
 
@@ -396,21 +402,32 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
   const arrows: Arrow[] = g.activeHint
     ? [{ startSquare: g.activeHint.uci.slice(0, 2), endSquare: g.activeHint.uci.slice(2, 4), color: HINT_COLOR }]
     : [];
-  const board = (
-    <Board8
-      fen={g.fen}
-      orientation={game.color}
-      movable={game.end ? null : game.color}
-      onMove={g.onMove}
-      lastMove={last ?? null}
-      flights={captures.flights}
-      arrows={arrows}
-      premove={premove}
-      reserve={compact ? 12 : 0}
-      className={compact ? 'max-h-full w-auto rounded-xl p-0.5' : 'w-full'}
-      overlay={<BoardEndMarks fen={g.fen} orientation={game.color} outcome={game.end} />}
-    />
-  );
+  const viewed = viewing === null ? null : g.steps[viewing];
+  const board =
+    viewing !== null ? (
+      <Board8
+        fen={fens[viewing + 1] ?? START_FEN}
+        orientation={game.color}
+        movable={null}
+        lastMove={viewed ? { from: viewed.from, to: viewed.to } : null}
+        reserve={compact ? 12 : 0}
+        className={compact ? 'max-h-full w-auto rounded-xl p-0.5' : 'w-full'}
+      />
+    ) : (
+      <Board8
+        fen={g.fen}
+        orientation={game.color}
+        movable={game.end ? null : game.color}
+        onMove={g.onMove}
+        lastMove={last ?? null}
+        flights={captures.flights}
+        arrows={arrows}
+        premove={premove}
+        reserve={compact ? 12 : 0}
+        className={compact ? 'max-h-full w-auto rounded-xl p-0.5' : 'w-full'}
+        overlay={<BoardEndMarks fen={g.fen} orientation={game.color} outcome={game.end} />}
+      />
+    );
 
   if (compact) {
     return (
@@ -496,7 +513,12 @@ export function ComputerGameView({ game, setGame, onSetup, onRematch }: Props) {
     // shorter screen scrolls the column instead of drawing the opening over the panel above).
     <Panel className={cn('flex flex-col gap-1 p-1.5', wide && 'min-h-28 flex-1')}>
       <OpeningLine opening={opening} />
-      <MoveList sans={g.steps.map((s) => s.san)} current={g.steps.length - 1} className={wide ? 'min-h-0' : 'max-h-56'} />
+      <MoveList
+        sans={g.steps.map((s) => s.san)}
+        current={viewer.current}
+        onSelect={viewer.select}
+        className={wide ? 'min-h-0' : 'max-h-56'}
+      />
     </Panel>
   );
   const changeLevel = !game.end && (

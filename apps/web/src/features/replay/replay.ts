@@ -2,6 +2,9 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { replayMoves, toPgn } from '@rok/rules';
 import { type GameRecord, playerName } from '@rok/shared';
+import { type KeyContext, stepForKey } from '@/boards/moveKeys';
+
+export { type KeyContext, stepForKey };
 
 export interface ReplayFrame {
   fen: string;
@@ -64,35 +67,6 @@ export function pgnFileName(game: GameRecord): string {
   return `${slug(playerName(game.white))}-vs-${slug(playerName(game.black))}-${date}.pgn`;
 }
 
-/** Where a key press moves the replay cursor (-1 = start position); null = not a replay key. */
-export function stepForKey(key: string, current: number, last: number): number | null {
-  switch (key) {
-    case 'ArrowLeft':
-      return Math.max(-1, current - 1);
-    case 'ArrowRight':
-      return Math.min(last, current + 1);
-    case 'ArrowUp':
-    case 'Home':
-      return -1;
-    case 'ArrowDown':
-    case 'End':
-      return last;
-    default:
-      return null;
-  }
-}
-
-export interface KeyContext {
-  /** Focus is on a button, link or other control that reacts to Space/Enter itself. */
-  interactive: boolean;
-  /** Focus is in a text field. */
-  typing: boolean;
-  /** Ctrl, Alt or Meta is held. */
-  modified: boolean;
-  /** Something else already handled the event. */
-  handled: boolean;
-}
-
 export type ReplayKeyAction = { kind: 'toggle' } | { kind: 'flip' } | { kind: 'speed'; step: 1 | -1 } | { kind: 'go'; index: number };
 
 /** Autoplay speeds, slowest first. */
@@ -107,7 +81,7 @@ export function stepSpeed(speed: ReplaySpeed, step: 1 | -1): ReplaySpeed {
 
 /** What a key press does in the replay; null = leave the event alone. */
 export function replayKeyAction(key: string, current: number, last: number, ctx: KeyContext): ReplayKeyAction | null {
-  if (ctx.handled || ctx.modified || ctx.typing) return null;
+  if (ctx.handled || ctx.modified || ctx.typing || ctx.dialog) return null;
   if (key === ' ') return ctx.interactive ? null : { kind: 'toggle' };
   if (key === 'f' || key === 'F') return { kind: 'flip' };
   if (key === '+' || key === '=') return { kind: 'speed', step: 1 };
